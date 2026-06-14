@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>PPK2 Web App</title>
+	<link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+	<div class="dashboard">
+		<div class="header">
+			<h1>PPK2 Power Profiler Interface</h1>
+			<button id="btn-connect" class="primary">Connect PPK2</button>
+		</div>
+
+		<div class="controls panel" id="ui-controls" style="pointer-events: none; opacity: 0.5;">
+			<div class="control-group">
+				<label for="sel-mode">Operation Mode</label>
+				<select id="sel-mode">
+					<option value="SOURCE">Source Meter</option>
+					<option value="AMPERE">Ampere Meter</option>
+				</select>
+			</div>
+
+			<div class="control-group">
+				<label for="input-vdd">Source Vdd (mV)</label>
+				<div class="flex-row">
+					<input type="number" id="input-vdd" value="1800" min="800" max="5000" step="20">
+					<button id="btn-set-vdd">Set</button>
+				</div>
+			</div>
+
+			<div class="control-group">
+				<label>Sampling & Acquisition</label>
+				<div class="flex-row">
+					<select id="sel-rate">
+						<option value="100000">100k S/s (Native)</option>
+						<option value="10000">10k S/s</option>
+						<option value="1000">1k S/s</option>
+						<option value="100">100 S/s</option>
+						<option value="10">10 S/s</option>
+						<option value="1">1 S/s</option>
+					</select>
+					<select id="sel-method">
+						<option value="average">Averaging</option>
+						<option value="point">Point Samples</option>
+					</select>
+				</div>
+				<div class="flex-row" style="margin-top: 6px; flex-wrap: wrap; gap: 12px;">
+					<label style="display:flex; align-items:center; gap:5px; color: #fff;">
+						Stop after:
+						<input type="number" id="input-autostop" value="0" min="0" step="100"
+							title="Stop after N samples (0 = infinite)" placeholder="0 = off">
+					</label>
+					<label style="display:flex; align-items:center; gap:5px;"
+						title="Plot trailing buffer data while hardware stops">
+						<input type="checkbox" id="chk-display-stopping" checked> Show Stopping Data
+					</label>
+				</div>
+			</div>
+
+			<div class="control-group">
+				<label>Logging</label>
+				<div class="flex-row" style="margin-top: 6px; flex-wrap: wrap; gap: 8px;">
+					<label style="display:flex; align-items:center; gap:5px; margin-right: 5px;">
+						<input type="checkbox" id="chk-csv"> Log to CSV
+					</label>
+					<button id="btn-dl-csv" disabled>Download Log</button>
+					<button id="btn-clear-csv" disabled>Clear Log</button>
+				</div>
+			</div>
+
+			<div class="control-group">
+				<label>Display</label>
+				<div class="flex-row">
+					<label style="display:flex; align-items:center; gap:5px; color: #fff;">
+						Horizontal Scale:
+						<select id="sel-window" title="Horizontal Scale">
+							<option value="200">200 Samples</option>
+							<option value="1000">1000 Samples</option>
+							<option value="2000">2,000 Samples</option>
+							<option value="5000">5,000 Samples</option>
+							<option value="10000">10,000 Samples</option>
+						</select>
+					</label>
+				</div>
+			</div>
+
+			<div class="control-group action-buttons">
+				<button id="toggle-power" class="toggle-btn off">DUT Disabled</button>
+				<button id="toggle-measure" class="primary toggle-btn off">Start Measuring</button>
+			</div>
+
+			<div class="control-group" style="display:none">
+				<label>Spike Filter (α, α5, Samples)</label>
+				<div class="flex-row">
+					<input type="number" id="input-alpha" value="0.18" step="0.01" min="0" max="1" title="Alpha">
+					<input type="number" id="input-alpha5" value="0.06" step="0.01" min="0" max="1" title="Alpha 5">
+					<input type="number" id="input-samples" value="3" step="1" min="0" max="10" title="Samples">
+				</div>
+			</div>
+
+		</div>
+
+		<div id="canvas-container">
+			<canvas id="plot"></canvas>
+		</div>
+		<div id="logic-container">
+			<canvas id="logic-plot"></canvas>
+		</div>
+
+		<div class="stats-container">
+			<div class="stats primary-stats">
+				<span id="stat-current">0.00 µA</span>
+				<span id="stat-state">Disconnected</span>
+			</div>
+			<div class="stats secondary-stats">
+				<span id="stat-avg">Avg: 0.00 µA</span>
+				<span id="stat-max">Max: 0.00 µA</span>
+				<span id="stat-charge-c">0.000 C</span>
+				<span id="stat-charge-mah">0.000 mAh</span>
+			</div>
+		</div>
+
+		<div class="logs" id="logs"></div>
+	</div>
+
+	<script src="ppk2.js"></script>
+	<script src="app.js?1"></script>
+</body>
+
+</html>
